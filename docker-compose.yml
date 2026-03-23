@@ -1,0 +1,53 @@
+version: "3.8"
+
+services:
+  oracle:
+    image: gvenzl/oracle-free:23-slim
+    container_name: dispute-oracle
+    platform: linux/amd64
+    environment:
+      ORACLE_PASSWORD: oraclepass
+      APP_USER: dispute_user
+      APP_USER_PASSWORD: dispute_pass
+    ports:
+      - "1521:1521"
+    volumes:
+      - oracle-data:/opt/oracle/oradata
+      - ./database/schema.sql:/container-entrypoint-initdb.d/01-schema.sql
+      - ./database/stored_procedures.sql:/container-entrypoint-initdb.d/02-stored_procedures.sql
+      - ./database/triggers.sql:/container-entrypoint-initdb.d/03-triggers.sql
+      - ./database/audit_tables.sql:/container-entrypoint-initdb.d/04-audit_tables.sql
+      - ./database/seed_data.sql:/container-entrypoint-initdb.d/05-seed_data.sql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh"]
+      interval: 30s
+      timeout: 10s
+      retries: 20
+      start_period: 90s
+
+  backend:
+    build: ./backend
+    container_name: dispute-backend
+    platform: linux/amd64
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:oracle:thin:@oracle:1521/FREEPDB1
+      SPRING_DATASOURCE_USERNAME: dispute_user
+      SPRING_DATASOURCE_PASSWORD: dispute_pass
+      SPRING_DATASOURCE_DRIVER_CLASS_NAME: oracle.jdbc.OracleDriver
+    depends_on:
+      oracle:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    container_name: dispute-frontend
+    platform: linux/amd64
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+
+volumes:
+  oracle-data:

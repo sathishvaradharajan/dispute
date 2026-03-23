@@ -1,0 +1,190 @@
+{
+  "info": {
+    "name": "Smart Dispute & Refund Orchestrator",
+    "description": "API collection for the Dispute Orchestrator hackathon project",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080/api"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "DB Health Check",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/health/db"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Helpers",
+      "item": [
+        {
+          "name": "List Customers",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/customers"
+          }
+        },
+        {
+          "name": "List All Transactions",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/transactions"
+          }
+        },
+        {
+          "name": "List Transactions by Customer",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/transactions?custId=1",
+              "host": ["{{baseUrl}}"],
+              "path": ["transactions"],
+              "query": [{ "key": "custId", "value": "1" }]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Disputes",
+      "item": [
+        {
+          "name": "Create Dispute (Low amount - Auto eligible)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/disputes",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"txnId\": 1001,\n  \"custId\": 1,\n  \"disputeType\": \"DUPLICATE_CHARGE\",\n  \"claimAmount\": 2500.00,\n  \"actor\": \"CUSTOMER\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Dispute (High amount - Manual review)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/disputes",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"txnId\": 1002,\n  \"custId\": 1,\n  \"disputeType\": \"DUPLICATE_CHARGE\",\n  \"claimAmount\": 8500.00,\n  \"actor\": \"CUSTOMER\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Dispute (Fraud - Always manual)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/disputes",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"txnId\": 1009,\n  \"custId\": 5,\n  \"disputeType\": \"FRAUD_SUSPECTED\",\n  \"claimAmount\": 6000.00,\n  \"actor\": \"CUSTOMER\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Search All Disputes",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/disputes"
+          }
+        },
+        {
+          "name": "Search Disputes by Customer & Status",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/disputes?custId=1&status=CREATED",
+              "host": ["{{baseUrl}}"],
+              "path": ["disputes"],
+              "query": [
+                { "key": "custId", "value": "1" },
+                { "key": "status", "value": "CREATED" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Dispute Detail",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/disputes/1"
+          }
+        },
+        {
+          "name": "Approve Dispute",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/disputes/1/decision",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"APPROVE\",\n  \"actor\": \"AGENT\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Reject Dispute",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/disputes/2/decision",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"REJECT\",\n  \"actor\": \"AGENT\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Send to Manual Review",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/disputes/3/decision",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"MANUAL_REVIEW\",\n  \"actor\": \"AGENT\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Issue Refund",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/disputes/1/refund",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"actor\": \"AGENT\"\n}"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

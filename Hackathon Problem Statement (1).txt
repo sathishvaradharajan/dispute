@@ -1,0 +1,138 @@
+Hackathon Problem Statement : Smart Dispute & Refund Orchestrator (DB-first + REST + (UI optional))
+Theme
+
+Build an end-to-end Dispute & Refund application where DB is the system of record and the source of truth for business rules. Participants must implement:
+
+    1. DB PL/SQL Packages / Procedures / Functions for core logic (eligibility, decisioning, refund)
+    2. RESTification of DB logic via either:
+		o A custom API service (Java/Python/Node)
+    3. A Web UI that consumes the REST APIs and demonstrates the workflow (Optional)
+
+This problem is language-agnostic for the service layer and UI tech stack, but 'Logic in PL/SQL' is mandatory. Leverage any tool or documentation to develop the solution and ensure to submit it by checking the solution in your github repo, and share it for evaluation. A sample submission structure is provided at the end of the document. 
+Do tell us how to test your solution in your project documentation.
+
+
+Business Scenario
+A fintech company receives disputes from customers (duplicate charge, service not delivered, wrong amount, fraud suspected). Disputes must be:
+    * 'Validated(time-window, customer/account eligibility, txn status)
+    * 'Routed(auto-approve vs manual review)
+    * 'Resolved(approve/reject -> refund)
+    * 'Audited(immutable event trail)
+    The business rules logic must live in DB (not in the API/UI).
+
+What you must build
+    A) DB Layer (Mandatory)
+		* Implement DDL + seed data + SQL Package.
+	Data model (minimum)
+		* CUSTOMER, ACCOUNT, TXN, DISPUTE, DISPUTE_EVENT, REFUND
+	SQL artifacts (mandatory mix)
+		* At least 1 package (spec+body)
+		* At least 2 procedures and 2 functions
+	Sample DDL is provided along with this problem statement.
+	
+B) REST Layer (Mandatory)
+    Expose APIs that call PL/SQL
+	Minimum REST endpoints
+	* POST /disputes -> create dispute 
+	* GET /disputes?custId=&status= -> search 
+	* GET /disputes/{id} -> detail 
+	* POST /disputes/{id}/decision -> approve/reject/manual 
+	* POST /disputes/{id}/refund -> issue refund 
+	* GET /health/db -> DB connectivity check
+
+    RESTification options
+	* Implement a custom service (Java/Python/Node) using DB drivers
+
+C) Web UI (Optional)
+Build a simple UI that demonstrates the end-to-end workflow.
+    UI screens
+	1. Create Dispute
+		o Fields: txnId, custId, disputeType, claimAmount, actor
+		o Calls POST /disputes
+
+	2. Dispute List
+		o Filters: custId, status
+		o Calls GET /disputes
+		o Clicking a row opens detail
+
+	3. Dispute Detail
+		o Shows dispute + transaction info
+		o Actions:
+			* Decide: APPROVE / REJECT / MANUAL_REVIEW (calls POST /disputes/{id}/decision)
+			* Refund: triggers refund (calls POST /disputes/{id}/refund) only when allowed
+
+4. DB Health
+		o Shows output of GET /health/db
+	UI constraints
+		* Must use REST endpoints only (no direct DB access from UI)
+
+Suggested business rules (baseline)
+    Dispute type -> eligibility window:
+	* DUPLICATE_CHARGE: 30 days
+	* SERVICE_NOT_DELIVERED: 15 days
+	* WRONG_AMOUNT: 7 days
+	* FRAUD_SUSPECTED: 60 days (must go to manual review)
+
+Decisioning hints:
+	* Auto/manual based on claim amount threshold (e.g. > 5000)
+	* KYC not FULL -> manual review
+	* Txn status REVERSED/CHARGEBACK_DONE -> reject
+
+Deliverables
+	* DB scripts: DDL + package + seed
+	* REST API:
+		o OpenAPI contract
+		o Running service
+	* Web UI:
+		o Running app consuming the REST API (Optional)
+	* Postman collection or curl examples
+	* Deployable Docker image/s, if any, with Docker Compose file to run the app.
+	* README with run instructions
+
+Extension Ideas (Optional)
+	* Add a risk scoring function FN_RISK_SCORE(cust_id, txn_id) used in decisioning
+	* Add SLA breach function: if pending > X hours, escalate
+	* Add rate limiting per customer for dispute creation
+
+
+
+Sample Submission Structure
+submission.zip
+|  my-hackathon-project/
+    |  README.md                      # DX: Required
+    |  setup.sh                       # DX: +8 points
+    |  docker-compose.yml             # DX: +8 points
+    |  postman_collection.json        # DX: +10 points
+    | 
+    |  database/
+    |    |  schema.sql                 # PL/SQL
+    |    |  stored_procedures.sql      # PL/SQL
+    |    |  triggers.sql               # PL/SQL + Audit
+    |    |  audit_tables.sql           # Concurrency
+    | 
+    |  backend/
+    |    |  api/
+    |    |    |  routes.py              # REST API
+    |    |    |  models.py              # Concurrency patterns
+    |    |  requirements.txt
+    |    |  app.py
+    | 
+    |  frontend/
+    |    |  src/
+    |    |    |  components/
+    |    |    |    |  Dashboard.jsx      # UI
+    |    |    |    |  UserForm.jsx       # UI
+    |    |    |  styles/
+    |    |        |  main.css           # UI
+    |    |  public/
+    |        |  index.html             # UI
+    | 
+    |  screenshots/
+    |    |  dashboard-view.png         # UI: +5 bonus
+    |    |  user-interface.png         # UI: +5 bonus
+    | 
+    |  tests/
+        |  test_api.py                # DX: 10-15 points
+        |  test_database.py           # DX
+        |  test_integration.py        # DX
+

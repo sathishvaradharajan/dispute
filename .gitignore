@@ -1,0 +1,22 @@
+# Build outputs
+backend/target/
+frontend/node_modules/
+frontend/dist/
+
+# IDE
+.vscode/
+.idea/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker volumes
+oracle-data/
+
+# Questions (AI agent workspace)
+.questions/
+
+# Logs
+*.log
