@@ -14,7 +14,7 @@ A full-stack fintech application for managing customer disputes and refunds. Bus
 | **Database** | Oracle 19c+ / Oracle Free 23c (PL/SQL package, procedures, functions, triggers) |
 | **Backend**  | Java 17, Spring Boot 3.2, Spring JDBC, Oracle JDBC (ojdbc11)                    |
 | **Frontend** | React 18, Vite, TailwindCSS, React Router, Axios                                |
-| **DevOps**   | Docker, Docker Compose, Nginx |
+| **DevOps**   | Docker, Podman, Docker Compose, Podman Compose, Nginx |
 
 ## End-to-End Flow (Summary)
 
@@ -36,7 +36,10 @@ Agent    → React UI → POST /api/disputes/{id}/refund → pkg_dispute.sp_issu
 ├── DEVELOPER_GUIDE.md                 # Step-by-step developer setup & run guide
 ├── setup.sh                           # One-click Docker setup script (Linux/macOS)
 ├── setup-windows.bat                  # One-click Windows setup script (Docker Desktop)
+├── setup-podman.sh                    # One-click Podman setup script (Linux/macOS)
+├── setup-podman.bat                   # One-click Windows Podman setup script
 ├── docker-compose.yml                 # Docker orchestration (cross-platform)
+├── podman-compose.yml                 # Podman orchestration (cross-platform)
 ├── postman_collection.json            # API test collection
 │
 ├── database/
@@ -86,10 +89,23 @@ Agent    → React UI → POST /api/disputes/{id}/refund → pkg_dispute.sp_issu
 setup-windows.bat
 ```
 
-### Option 2: Docker Compose (Linux/macOS)
+### Option 2: Windows (Podman)
+
+```bash
+# Run the Windows Podman setup script
+setup-podman.bat
+```
+
+### Option 3: Docker Compose (Linux/macOS)
 
 ```bash
 docker-compose up -d --build
+```
+
+### Option 4: Podman Compose (Linux/macOS)
+
+```bash
+podman-compose -f podman-compose.yml up -d --build
 ```
 
 Services will be available at:
@@ -98,7 +114,7 @@ Services will be available at:
 - **Backend API**: http://localhost:8080/api
 - **DB Health**: http://localhost:8080/api/health/db
 
-### Option 2: Manual Setup
+### Option 5: Manual Setup
 
 #### 1. Oracle Database (19c+ / Oracle Free / XE)
 
